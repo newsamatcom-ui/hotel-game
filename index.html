@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Grand Hotel 3D</title>
+<style>
+  body { margin: 0; overflow: hidden; background: #120c08; font-family: 'Segoe UI', sans-serif; user-select: none; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #ui { position: absolute; top: 18px; left: 20px; color: #f5deb3; text-shadow: 0 2px 8px rgba(0,0,0,0.95); pointer-events: none; z-index: 5; font-size: 16px; font-weight: 600; }
+  #cross { position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; border: 1.5px solid rgba(255, 240, 210, 0.85); border-radius: 50%; transform: translate(-50%,-50%); pointer-events: none; box-shadow: 0 0 8px #d4af37; }
+  #dlg { position: absolute; bottom: 35px; left: 50%; transform: translateX(-50%); width: 60%; background: rgba(26, 18, 12, 0.96); border: 2px solid #d4af37; color: #fff8ee; padding: 24px; display: none; z-index: 10; border-radius: 12px; }
+  button { background: #6e441e; color: #fff8ee; border: 1.5px solid #d4af37; padding: 10px 20px; margin: 12px 10px 0 0; cursor: pointer; font-size: 14px; border-radius: 8px; font-weight: bold; }
+  button:hover { background: #d4af37; color: #1a110a; }
+  #start, #gameover, #victory { position: absolute; inset: 0; background: radial-gradient(circle, #3d2817 0%, #1c1109 65%, #0d0704 100%); color: #fff8ee; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; z-index: 20; text-align: center; }
+  #gameover { background: radial-gradient(circle, #4a0a12 0%, #1a0306 75%, #000 100%); display: none; z-index: 25; }
+  #victory { background: radial-gradient(circle, #0b4f3a 0%, #06261c 65%, #020d0a 100%); display: none; z-index: 26; }
+</style>
+</head>
+<body>
+
+<div id="start">
+  <h1 style="color:#ffd700; letter-spacing:5px; font-size:38px; margin-bottom:8px;">GRAND HOTEL PALACE</h1>
+  <p style="font-size:18px; color:#f5deb3;">[ НАЖМИТЕ ДЛЯ ВХОДА В ХОЛЛ ОТЕЛЯ ]</p>
+  <p style="color:#c2a682; font-size:14px;">WASD — шаг | ЛКМ + мышь или ← → — обзор | E / Пробел — действие | ЛКМ / F — трость | M — музыка</p>
+</div>
+
+<div id="gameover">
+  <h1 style="color:#ff2a44; letter-spacing:5px; font-size:44px; margin-bottom:10px;">ВЫ ПРОИГРАЛИ</h1>
+  <p style="font-size:18px; color:#ffccd5; margin-bottom:20px;">Вы столкнулись с постояльцем в коридоре!</p>
+  <button class="restart-btn" style="font-size:16px; padding:12px 28px;">НАЧАТЬ ЗАНОВО</button>
+</div>
+
+<div id="victory">
+  <h1 style="color:#ffd700; text-shadow: 0 0 25px #00ffaa; letter-spacing:5px; font-size:46px; margin-bottom:10px;">🏆 ВЫ ПОБЕДИЛИ! 🏆</h1>
+  <p style="font-size:19px; color:#d1fae5; margin-bottom:22px;">Вы прошли все этажи Grand Hotel Palace и добрались до Пентхауса!</p>
+  <button class="restart-btn" style="font-size:16px; padding:12px 28px; background:#059669;">СЫГРАТЬ ЕЩЁ РАЗ</button>
+</div>
+
+<div id="ui">
+  <div>🏛️ <span id="lvl" style="color:#ffd700;">ЭТАЖ 1: ХОЛЛ</span> | 🔑 <span id="q" style="color:#fff;">Найти золотой ключ (сейф в правом крыле)</span></div>
+  <div style="margin-top:4px;">🛎️ ИНВЕНТАРЬ: <span id="inv" style="color:#d4af37;">Пусто</span> | 🎵 МУЗЫКА: <span id="mus" style="color:#d4af37;">ВКЛ (M)</span></div>
+</div>
+<div id="cross"></div>
+<div id="dlg"><h3 id="dt" style="margin:0 0 8px 0;color:#d4af37;"></h3><p id="dx" style="margin:0;line-height:1.5;"></p><div id="dc"></div></div>
+<canvas id="c"></canvas>
+
+<script>
+const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
+const resize = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+addEventListener('resize', resize); resize();
+
+let musicOn = false, musicTimer = null;
+function toggleHotelMusic(forceStart) {
+  if (forceStart && musicOn) return;
+  musicOn = forceStart ? true : !musicOn;
+  document.getElementById('mus').innerText = musicOn ? 'ВКЛ (M)' : 'ВЫКЛ (M)';
+  if (musicTimer) clearInterval(musicTimer);
+  if (!musicOn) return;
+  const chords = [[261.6,329.6,392.0,493.9],[220.0,261.6,329.6,392.0],[174.6,220.0,261.6,329.6],[196.0,246.9,293.7,349.2]];
+  let step = 0;
+  const playChord = () => {
+    if (!musicOn) return;
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      chords[step % chords.length].forEach((freq, i) => {
+        const osc = ac.createOscillator(), gain = ac.createGain();
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, ac.currentTime + i*0.12);
+        gain.gain.setValueAtTime(0.001, ac.currentTime + i*0.12);
+        gain.gain.linearRampToValueAtTime(0.025, ac.currentTime + i*0.12 + 0.15);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 2.4);
+        osc.connect(gain); gain.connect(ac.destination);
+        osc.start(ac.currentTime + i*0.12); osc.stop(ac.currentTime + 2.5);
+      });
+      step++;
+    } catch(e) {}
+  };
+  playChord();
+  musicTimer = setInterval(playChord, 2400);
+}
+
+function playBellSound() {
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ac.createOscillator(), gain = ac.createGain();
+    osc.type = 'sine'; osc.frequency.setValueAtTime(1320, ac.currentTime);
+    gain.gain.setValueAtTime(0.15, ac.currentTime); gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.6);
+    osc.connect(gain); gain.connect(ac.destination); osc.start(); osc.stop(ac.currentTime + 0.6);
+  } catch(e) {}
+}
+
+// Генератор стен: lvl=1 (кремовый холл), lvl=2 (изумрудно-золотой Президентский люкс)
+function createHotelWall(type, lvl) {
+  const tc = document.createElement('canvas'); tc.width = 512; tc.height = 1024;
+  const g = tc.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, 0, 1024);
+  if (lvl === 1) {
+    bg.addColorStop(0, '#c7b299'); bg.addColorStop(0.35, '#e8dcc8'); bg.addColorStop(0.75, '#d6c5ad'); bg.addColorStop(1, '#8c7862');
+  } else {
+    bg.addColorStop(0, '#062c22'); bg.addColorStop(0.35, '#0f5945'); bg.addColorStop(0.75, '#0a3d2f'); bg.addColorStop(1, '#041a14');
+  }
+  g.fillStyle = bg; g.fillRect(0, 0, 512, 1024);
+
+  g.strokeStyle = lvl === 1 ? 'rgba(166, 138, 100, 0.22)' : 'rgba(255, 215, 0, 0.28)'; g.lineWidth = 2;
+  for (let y = 140; y < 680; y += 130) for (let x = 85; x < 450; x += 170) {
+    g.beginPath(); g.moveTo(x, y-24); g.lineTo(x+18, y); g.lineTo(x, y+24); g.lineTo(x-18, y); g.closePath(); g.stroke();
+  }
+  g.fillStyle = lvl === 1 ? '#faf5eb' : '#11221d'; g.fillRect(0, 0, 512, 68);
+  g.fillStyle = '#d4af37'; g.fillRect(0, 68, 512, 6);
+  g.strokeStyle = lvl === 1 ? '#faf5eb' : '#d4af37'; g.lineWidth = 8; g.strokeRect(48, 125, 416, 560);
+
+  const wood = g.createLinearGradient(0, 740, 0, 1024);
+  if (lvl === 1) { wood.addColorStop(0, '#5c3a21'); wood.addColorStop(1, '#26160b'); }
+  else { wood.addColorStop(0, '#141e1b'); wood.addColorStop(1, '#070c0a'); }
+  g.fillStyle = wood; g.fillRect(0, 740, 512, 284);
+  g.fillStyle = '#d4af37'; g.fillRect(0, 736, 512, 6);
+
+  if (type === 2) { g.fillStyle = '#1b140e'; g.fillRect(88, 260, 336, 360); g.strokeStyle = lvl===1?'#d4af37':'#00ffaa'; g.lineWidth = 8; g.strokeRect(88, 260, 336, 360); }
+  if (type === 3) { g.fillStyle = '#1f1610'; g.fillRect(106, 280, 300, 320); g.strokeStyle = '#ffd700'; g.lineWidth = 10; g.strokeRect(106, 280, 300, 320); g.fillStyle = lvl===1?'#ffd700':'#00f5ff'; g.beginPath(); g.arc(256, 440, 36, 0, Math.PI*2); g.fill(); }
+  if (type === 4) { g.fillStyle = lvl===1?'#3d2210':'#4a0e17'; g.fillRect(76, 150, 360, 874); g.strokeStyle = '#ffd700'; g.lineWidth = 10; g.strokeRect(76, 150, 360, 874); }
+  return tc;
+}
+const texLvl1 = { 1: createHotelWall(1, 1), 2: createHotelWall(2, 1), 3: createHotelWall(3, 1), 4: createHotelWall(4, 1) };
+const texLvl2 = { 1: createHotelWall(1, 2), 2: createHotelWall(2, 2), 3: createHotelWall(3, 2), 4: createHotelWall(4, 2) };
+let textures = texLvl1;
+
+const mapLvl1 = ["111111111111","100001000041","101101011101","101000000101","101011210001","100010000101","111010110131","100000100001","111111111111"];
+const mapLvl2 = ["111111111111","100010000041","101010111101","101000000101","101112110001","100000010101","101111010131","100000000001","111111111111"];
+let map = mapLvl1.map(r => r.split('').map(Number));
+
+const npcImg = new Image(); npcImg.src = 'hero.png';
+let cleanSprite = null, redSprite = null;
+
+npcImg.onload = () => {
+  const sc = document.createElement('canvas'); sc.width = npcImg.naturalWidth; sc.height = npcImg.naturalHeight;
+  const sctx = sc.getContext('2d'); sctx.drawImage(npcImg, 0, 0);
+  const imgData = sctx.getImageData(0, 0, sc.width, sc.height), d = imgData.data;
+  for (let i = 0; i < d.length; i += 4) if (d[i] > 235 && d[i+1] > 235 && d[i+2] > 235) d[i+3] = 0;
+  sctx.putImageData(imgData, 0, 0); cleanSprite = sc;
+
+  const rc = document.createElement('canvas'); rc.width = sc.width; rc.height = sc.height;
+  const rctx = rc.getContext('2d'); rctx.drawImage(sc, 0, 0);
+  rctx.globalCompositeOperation = 'source-atop'; rctx.fillStyle = '#ff1830'; rctx.fillRect(0, 0, rc.width, rc.height);
+  redSprite = rc;
+};
+
+const player = { x: 2.5, y: 7.5, dir: -Math.PI / 2, speed: 3.4, rotSpeed: 2.2, bob: 0, recoil: 0 };
+const npc = { x: 5.5, y: 3.5, dir: 0, speed: 1.5, walk: 0, turnTimer: 0, redFlash: 0 };
+const state = { started: false, dlg: false, hasKey: false, fixed: false, over: false, level: 1 }, keys = {};
+let drag = false, moved = false;
+
+function resetGame() {
+  state.level = 1; textures = texLvl1;
+  map = mapLvl1.map(r => r.split('').map(Number));
+  player.x = 2.5; player.y = 7.5; player.dir = -Math.PI / 2; player.recoil = 0;
+  npc.x = 5.5; npc.y = 3.5; npc.dir = 0; npc.speed = 1.5; npc.redFlash = 0;
+  state.hasKey = false; state.fixed = false; state.dlg = false; state.over = false;
+  document.getElementById('lvl').innerText = 'ЭТАЖ 1: ХОЛЛ';
+  document.getElementById('inv').innerText = 'Пусто';
+  document.getElementById('q').innerText = 'Найти золотой ключ (сейф в правом крыле)';
+  document.getElementById('gameover').style.display = 'none';
+  document.getElementById('victory').style.display = 'none';
+}
+
+document.querySelectorAll('.restart-btn').forEach(b => b.onclick = resetGame);
+
+document.getElementById('start').onclick = () => {
+  document.getElementById('start').style.display = 'none';
+  state.started = true; toggleHotelMusic(true);
+};
+addEventListener('mousedown', () => { if (state.started && !state.dlg && !state.over) { drag = true; moved = false; } });
+addEventListener('mouseup', () => { if (drag && !moved && state.started && !state.dlg && !state.over) swingStaff(); drag = false; });
+addEventListener('mousemove', e => { if (state.started && !state.dlg && !state.over && drag) { if (Math.abs(e.movementX) > 1) moved = true; player.dir += e.movementX * 0.0045; } });
+addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (!state.started || state.dlg || state.over) return;
+  if (e.code === 'KeyM') toggleHotelMusic(false);
+  if (e.code === 'KeyF' || e.code === 'ControlLeft') swingStaff();
+  if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') checkAction();
+});
+addEventListener('keyup', e => keys[e.code] = false);
+
+function swingStaff() {
+  if (player.recoil > 0.3) return;
+  player.recoil = 1.0; playBellSound();
+  const dx = npc.x - player.x, dy = npc.y - player.y, dist = Math.hypot(dx, dy);
+  let diff = Math.atan2(dy, dx) - player.dir;
+  while (diff > Math.PI) diff -= Math.PI * 2;
+  while (diff < -Math.PI) diff += Math.PI * 2;
+  if (dist < 2.2 && Math.abs(diff) < 0.65) npc.redFlash = 1.0;
+}
+
+function showDlg(t, x, btns) {
+  state.dlg = true; document.getElementById('dt').innerText = t; document.getElementById('dx').innerText = x;
+  const box = document.getElementById('dc'); box.innerHTML = '';
+  btns.forEach(b => {
+    const btn = document.createElement('button'); btn.innerText = b.t;
+    btn.onclick = () => { b.f(); state.dlg = false; document.getElementById('dlg').style.display = 'none'; };
+    box.appendChild(btn);
+  });
+  document.getElementById('dlg').style.display = 'block';
+}
+
+function checkAction() {
+  [0.8, 1.3, 1.8].forEach(d => {
+    if (state.dlg) return;
+    const tx = Math.floor(player.x + Math.cos(player.dir) * d), ty = Math.floor(player.y + Math.sin(player.dir) * d), c = map[ty] && map[ty][tx];
+    const isL2 = state.level === 2;
+    if (c === 3) showDlg(isL2 ? 'Кабинет люкса' : 'Гостиничный сейф', isL2 ? 'Вы нашли платиновую карту от Пентхауса!' : 'Вы забрали золотой ключ от люкса!', [{ t: 'Забрать', f: () => {
+      state.hasKey = true; map[ty][tx] = 1;
+      document.getElementById('inv').innerText = isL2 ? 'Платиновая карта 💳' : 'Золотой ключ 🔑';
+      document.getElementById('q').innerText = isL2 ? 'Активируйте пульт лифта в центре' : 'Зарегистрируйте ключ на стойке в центре';
+    }}]);
+    else if (c === 2) !state.hasKey
+      ? showDlg(isL2 ? 'Пульт лифта' : 'Стойка консьержа', 'ДОСТУП ЗАКРЫТ. Сначала заберите ключ-карту в правом крыле.', [{ t: 'Отойти', f: ()=>{} }])
+      : showDlg(isL2 ? 'Пульт лифта' : 'Стойка консьержа', isL2 ? 'Карта принята! Лифт в Пентхаус разблокирован.' : 'Ключ принят! Двери люкса открыты.', [{ t: 'Продолжить', f: () => {
+          state.fixed = true;
+          document.getElementById('q').innerText = isL2 ? 'Войдите в золотой лифт (в дальнем правом углу)!' : 'Идите к дверям Президентского люкса!';
+        }}]);
+    else if (c === 4) {
+      if (!state.fixed) showDlg('Закрытая дверь', 'Дверь заперта. Активируйте доступ на центральной стойке.', [{ t: 'Закрыть', f: ()=>{} }]);
+      else if (!isL2) showDlg('Президентский люкс', 'Дверь открыта! Вы поднимаетесь на 2-й этаж в изумрудные апартаменты.', [{ t: 'Войти на 2-й этаж', f: () => {
+        state.level = 2; textures = texLvl2; state.hasKey = false; state.fixed = false;
+        map = mapLvl2.map(r => r.split('').map(Number));
+        player.x = 1.5; player.y = 7.5; player.dir = -Math.PI / 2;
+        npc.x = 7.5; npc.y = 3.5; npc.speed = 1.85;
+        document.getElementById('lvl').innerText = 'ЭТАЖ 2: ИЗУМРУДНЫЙ ЛЮКС';
+        document.getElementById('inv').innerText = 'Пусто';
+        document.getElementById('q').innerText = 'Найдите платиновую карту от Пентхауса!';
+      }}]);
+      else {
+        state.over = true; playBellSound();
+        document.getElementById('victory').style.display = 'flex';
+      }
+    }
+  });
+}
+
+function canMove(nx, ny) {
+  const r = 0.28;
+  return map[Math.floor(ny-r)][Math.floor(nx-r)]===0 && map[Math.floor(ny-r)][Math.floor(nx+r)]===0 && map[Math.floor(ny+r)][Math.floor(nx-r)]===0 && map[Math.floor(ny+r)][Math.floor(nx+r)]===0;
+}
+function update(dt) {
+  if (player.recoil > 0) player.recoil = Math.max(0, player.recoil - dt * 4.5);
+  if (npc.redFlash > 0) npc.redFlash = Math.max(0, npc.redFlash - dt * 2.2);
+  if (!state.started || state.dlg || state.over) return;
+
+  npc.walk += dt * 7; npc.turnTimer -= dt;
+  const nx = npc.x + Math.cos(npc.dir) * npc.speed * dt, ny = npc.y + Math.sin(npc.dir) * npc.speed * dt;
+  if (canMove(nx, ny) && npc.turnTimer > 0) { npc.x = nx; npc.y = ny; }
+  else { npc.dir = [0, Math.PI/2, Math.PI, -Math.PI/2][Math.floor(Math.random()*4)]; npc.turnTimer = 1.5 + Math.random()*2.5; }
+
+  if (keys['ArrowLeft']) player.dir -= player.rotSpeed * dt;
+  if (keys['ArrowRight']) player.dir += player.rotSpeed * dt;
+  let dx = 0, dy = 0;
+  if (keys['KeyW'] || keys['ArrowUp']) { dx += Math.cos(player.dir); dy += Math.sin(player.dir); }
+  if (keys['KeyS'] || keys['ArrowDown']) { dx -= Math.cos(player.dir); dy -= Math.sin(player.dir); }
+  if (keys['KeyA']) { dx += Math.sin(player.dir); dy -= Math.cos(player.dir); }
+  if (keys['KeyD']) { dx -= Math.sin(player.dir); dy += Math.cos(player.dir); }
+  if (dx !== 0 || dy !== 0) {
+    const len = Math.hypot(dx, dy); dx /= len; dy /= len;
+    const px = player.x + dx * player.speed * dt, py = player.y + dy * player.speed * dt;
+    if (canMove(px, player.y)) player.x = px;
+    if (canMove(player.x, py)) player.y = py;
+    player.bob += dt * 11;
+  } else player.bob = 0;
+
+  if (Math.hypot(npc.x - player.x, npc.y - player.y) < 0.65) {
+    state.over = true;
+    document.getElementById('gameover').style.display = 'flex';
+  }
+}
+
+function drawChandelier(sx, ceilingY, wallH) {
+  const s = wallH / 400; if (s < 0.08) return;
+  ctx.save();
+  ctx.strokeStyle = '#d4af37'; ctx.lineWidth = Math.max(1, 3*s);
+  ctx.beginPath(); ctx.moveTo(sx, ceilingY); ctx.lineTo(sx, ceilingY + 38*s); ctx.stroke();
+  ctx.fillStyle = '#ffd700'; ctx.beginPath(); ctx.ellipse(sx, ceilingY + 48*s, 48*s, 10*s, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = state.level === 1 ? '#fffbe6' : '#a7f3d0';
+  [-40, 0, 40].forEach(ox => { ctx.beginPath(); ctx.arc(sx + ox*s, ceilingY + 42*s, Math.max(1.5, 4*s), 0, Math.PI*2); ctx.fill(); });
+  ctx.restore();
+}
+
+function drawNPC(sx, horizon, baseWallH) {
+  const walkCycle = Math.sin(npc.walk * 1.35), bob = Math.abs(walkCycle) * (baseWallH * 0.018);
+  const floorY = horizon + baseWallH * 0.5, charH = baseWallH * 0.90;
+  ctx.save();
+  ctx.fillStyle = 'rgba(10,10,10,0.5)'; ctx.beginPath(); ctx.ellipse(sx, floorY, charH*0.18, charH*0.045, 0, 0, Math.PI*2); ctx.fill();
+  if (cleanSprite) {
+    const cropY = cleanSprite.height * 0.14, cropH = cleanSprite.height - cropY, aspect = cleanSprite.width / cropH;
+    const upperH = charH * 0.80, w = upperH * aspect;
+    const leftLift = Math.max(0, walkCycle) * (charH * 0.045), rightLift = Math.max(0, -walkCycle) * (charH * 0.045);
+    const pantSliceY = cleanSprite.height * 0.86, pantSliceH = cleanSprite.height * 0.12, extH = charH * 0.21, legW = w * 0.135;
+
+    ctx.drawImage(cleanSprite, cleanSprite.width*0.34, pantSliceY, cleanSprite.width*0.13, pantSliceH, sx - w*0.145, floorY - extH - leftLift, legW, extH);
+    ctx.drawImage(cleanSprite, cleanSprite.width*0.48, pantSliceY, cleanSprite.width*0.13, pantSliceH, sx + w*0.005, floorY - extH - rightLift, legW, extH);
+
+    if (npc.redFlash > 0 && redSprite) {
+      ctx.save(); ctx.globalAlpha = npc.redFlash * 0.65;
+      ctx.drawImage(redSprite, redSprite.width*0.34, pantSliceY, redSprite.width*0.13, pantSliceH, sx - w*0.145, floorY - extH - leftLift, legW, extH);
+      ctx.drawImage(redSprite, redSprite.width*0.48, pantSliceY, redSprite.width*0.13, pantSliceH, sx + w*0.005, floorY - extH - rightLift, legW, extH);
+      ctx.restore();
+    }
+
+    ctx.save(); ctx.translate(sx, floorY - charH*0.17 - bob); ctx.rotate(walkCycle * 0.02);
+    ctx.drawImage(cleanSprite, 0, cropY, cleanSprite.width, cropH, -w/2, -upperH, w, upperH);
+    if (npc.redFlash > 0 && redSprite) {
+      ctx.globalAlpha = npc.redFlash * 0.65;
+      ctx.drawImage(redSprite, 0, cropY, redSprite.width, cropH, -w/2, -upperH, w, upperH);
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawStaff(w, h) {
+  const bobX = Math.cos(player.bob * 0.5) * 10, bobY = Math.abs(Math.sin(player.bob)) * 10, swing = player.recoil * 0.45;
+  ctx.save(); ctx.translate(w * 0.72 + bobX, h * 0.98 + bobY); ctx.rotate(-0.28 - swing);
+  ctx.fillStyle = '#5c3114'; ctx.beginPath(); ctx.roundRect(-10, -h * 0.56, 20, h * 0.62, 6); ctx.fill();
+  ctx.fillStyle = '#ffd700'; ctx.beginPath(); ctx.arc(0, -h * 0.56, 18, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function render() {
+  const w = canvas.width, h = canvas.height, horizon = h / 2 + Math.sin(player.bob) * 6;
+  const dirX = Math.cos(player.dir), dirY = Math.sin(player.dir), planeX = -dirY * 0.66, planeY = dirX * 0.66;
+  const isL2 = state.level === 2;
+
+  ctx.fillStyle = isL2 ? '#0b2920' : '#e8dcc8'; ctx.fillRect(0, 0, w, horizon);
+
+  const rayDirX0 = dirX - planeX, rayDirY0 = dirY - planeY, rayDirX1 = dirX + planeX, rayDirY1 = dirY + planeY;
+  for (let y = Math.floor(horizon) + 1; y < h; y += 3) {
+    const p = y - horizon, rowDist = (0.5 * h) / p;
+    const stepX = rowDist * (rayDirX1 - rayDirX0) / w, stepY = rowDist * (rayDirY1 - rayDirY0) / w;
+    let fx = player.x + rowDist * rayDirX0, fy = player.y + rowDist * rayDirY0;
+    const shade = Math.max(0.2, 1 - rowDist / 13);
+    for (let x = 0; x < w; x += 6) {
+      const onCarpet = (fx > 4.25 && fx < 5.75 && fy > 1.2 && fy < 7.8);
+      const border = onCarpet && (fx < 4.36 || fx > 5.64);
+      let r, g, b;
+      if (isL2) {
+        r = border ? 255 : (onCarpet ? 12 : 20);
+        g = border ? 215 : (onCarpet ? 85 : 35);
+        b = border ? 0 : (onCarpet ? 65 : 30);
+      } else {
+        r = border ? 212 : (onCarpet ? 138 : 115);
+        g = border ? 175 : (onCarpet ? 18 : 74);
+        b = border ? 55 : (onCarpet ? 34 : 44);
+      }
+      ctx.fillStyle = `rgb(${r*shade|0},${g*shade|0},${b*shade|0})`; ctx.fillRect(x, y, 6, 3);
+      fx += stepX * 6; fy += stepY * 6;
+    }
+  }
+
+  const zBuf = new Float32Array(w);
+  for (let x = 0; x < w; x++) {
+    const camX = 2 * x / w - 1, rayDirX = dirX + planeX * camX, rayDirY = dirY + planeY * camX;
+    let mapX = Math.floor(player.x), mapY = Math.floor(player.y);
+    const dDistX = Math.abs(1 / (rayDirX || 1e-6)), dDistY = Math.abs(1 / (rayDirY || 1e-6));
+    let stepX = rayDirX < 0 ? -1 : 1, sDistX = rayDirX < 0 ? (player.x - mapX) * dDistX : (mapX + 1 - player.x) * dDistX;
+    let stepY = rayDirY < 0 ? -1 : 1, sDistY = rayDirY < 0 ? (player.y - mapY) * dDistY : (mapY + 1 - player.y) * dDistY;
+    let hit = 0, side = 0;
+    while (hit === 0) {
+      if (sDistX < sDistY) { sDistX += dDistX; mapX += stepX; side = 0; } else { sDistY += dDistY; mapY += stepY; side = 1; }
+      if (map[mapY] && map[mapY][mapX] > 0) hit = map[mapY][mapX];
+    }
+    const perpDist = side === 0 ? (sDistX - dDistX) : (sDistY - dDistY); zBuf[x] = perpDist;
+    const baseWallH = h / perpDist, floorLine = horizon + baseWallH * 0.5, highWallH = baseWallH * 1.65, drawStart = floorLine - highWallH;
+    let wallX = (side === 0 ? player.y + perpDist * rayDirY : player.x + perpDist * rayDirX); wallX -= Math.floor(wallX);
+    let texX = Math.floor(wallX * 512); if ((side === 0 && rayDirX > 0) || (side === 1 && rayDirY < 0)) texX = 511 - texX;
+    ctx.drawImage(textures[hit] || textures[1], texX, 0, 1, 1024, x, drawStart, 1, highWallH);
+    const fog = Math.min(0.65, (perpDist / 15) + (side === 1 ? 0.14 : 0));
+    if (fog > 0.02) { ctx.fillStyle = isL2 ? `rgba(4,20,16,${fog.toFixed(2)})` : `rgba(28,18,10,${fog.toFixed(2)})`; ctx.fillRect(x, drawStart, 1, highWallH); }
+  }
+
+  const sprites = [{ type: 'npc', x: npc.x, y: npc.y }, { type: 'lamp', x: 2.5, y: 5.5 }, { type: 'lamp', x: 5.5, y: 2.5 }, { type: 'lamp', x: 8.5, y: 2.5 }];
+  const invDet = 1.0 / (planeX * dirY - dirX * planeY);
+  sprites.forEach(sp => { const sx = sp.x - player.x, sy = sp.y - player.y; sp.tx = invDet*(dirY*sx - dirX*sy); sp.ty = invDet*(-planeY*sx + planeX*sy); });
+  sprites.sort((a, b) => b.ty - a.ty);
+  sprites.forEach(sp => {
+    if (sp.ty <= 0.25) return;
+    const screenX = Math.floor((w / 2) * (1 + sp.tx / sp.ty));
+    if (screenX >= 0 && screenX < w && sp.ty < zBuf[screenX]) {
+      const baseWallH = h / sp.ty;
+      if (sp.type === 'lamp') drawChandelier(screenX, (horizon + baseWallH*0.5) - baseWallH*1.65, baseWallH);
+      else drawNPC(screenX, horizon, baseWallH);
+    }
+  });
+
+  drawStaff(w, h);
+
+  const ms = 12;
+  for (let y = 0; y < map.length; y++) for (let x = 0; x < map[y].length; x++) {
+    const c = map[y][x];
+    ctx.fillStyle = c===1?(isL2?'#10b981':'#bfa888'):c===2?'#d4af37':c===3?'#ffd700':c===4?'#ef4444':(isL2?'#06261c':'#24160d');
+    ctx.fillRect(w - 165 + x*ms, 18 + y*ms, ms - 1, ms - 1);
+  }
+  ctx.fillStyle = npc.redFlash > 0 ? '#ff2244' : '#38bdf8'; ctx.beginPath(); ctx.arc(w - 165 + npc.x*ms, 18 + npc.y*ms, 3, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#ffd700'; ctx.beginPath(); ctx.arc(w - 165 + player.x*ms, 18 + player.y*ms, 3, 0, Math.PI*2); ctx.fill();
+}
+
+let last = performance.now();
+function loop(now) { update((now - last)/1000); last = now; render(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
