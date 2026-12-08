@@ -5,75 +5,79 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Grand Hotel 3D</title>
 <style>
-  body { margin: 0; overflow: hidden; background: #120c08; font-family: 'Segoe UI', sans-serif; user-select: none; touch-action: none; }
-  canvas { display: block; width: 100vw; height: 100vh; }
-  #ui { position: absolute; top: 10px; left: 16px; color: #f5deb3; text-shadow: 0 2px 8px rgba(0,0,0,0.95); pointer-events: none; z-index: 5; font-size: 14px; font-weight: 600; max-width: 70%; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #120c08; font-family: 'Segoe UI', sans-serif; user-select: none; touch-action: none; }
+  #game-wrap { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; overflow: hidden; transform-origin: top left; }
+  /* Если телефон держат вертикально — автоматически разворачиваем игру на 90 градусов в альбомный режим */
+  @media screen and (orientation: portrait) and (max-width: 900px) {
+    #game-wrap {
+      width: 100vh;
+      height: 100vw;
+      transform: rotate(90deg) translateY(-100%);
+    }
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+  #ui { position: absolute; top: 10px; left: 16px; color: #f5deb3; text-shadow: 0 2px 8px rgba(0,0,0,0.95); pointer-events: none; z-index: 5; font-size: 14px; font-weight: 600; max-width: 68%; }
   #cross { position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; border: 1.5px solid rgba(255, 240, 210, 0.85); border-radius: 50%; transform: translate(-50%,-50%); pointer-events: none; box-shadow: 0 0 8px #d4af37; }
-  #dlg { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); width: 65%; max-width: 540px; background: rgba(26, 18, 12, 0.96); border: 2px solid #d4af37; color: #fff8ee; padding: 16px; display: none; z-index: 35; border-radius: 12px; }
+  #dlg { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); width: 65%; max-width: 520px; background: rgba(26, 18, 12, 0.96); border: 2px solid #d4af37; color: #fff8ee; padding: 16px; display: none; z-index: 35; border-radius: 12px; }
   button { background: #6e441e; color: #fff8ee; border: 1.5px solid #d4af37; padding: 10px 18px; margin: 10px 8px 0 0; cursor: pointer; font-size: 14px; border-radius: 8px; font-weight: bold; }
   #start, #gameover, #victory { position: absolute; inset: 0; background: radial-gradient(circle, #3d2817 0%, #1c1109 65%, #0d0704 100%); color: #fff8ee; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; z-index: 40; text-align: center; padding: 20px; }
   #gameover { background: radial-gradient(circle, #4a0a12 0%, #1a0306 75%, #000 100%); display: none; z-index: 45; }
   #victory { background: radial-gradient(circle, #0b4f3a 0%, #06261c 65%, #020d0a 100%); display: none; z-index: 46; }
-  /* Подсказка повернуть телефон горизонтально, если экран вертикальный */
-  #rotate-hint { position: fixed; inset: 0; background: rgba(18, 12, 8, 0.96); color: #ffd700; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 50; text-align: center; padding: 20px; }
-  @media screen and (orientation: portrait) and (max-width: 900px) { #rotate-hint { display: flex; } }
-  /* Широкая раскладка кнопок под альбомный режим */
-  #touch-pad { position: fixed; bottom: 18px; left: 24px; width: 150px; height: 150px; z-index: 30; display: block; }
-  .t-btn { position: absolute; width: 50px; height: 50px; background: rgba(40, 26, 16, 0.85); border: 2px solid #ffd700; color: #ffd700; border-radius: 50%; font-size: 20px; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: pointer; }
-  #t-up { top: 0; left: 50px; } #t-down { bottom: 0; left: 50px; } #t-left { top: 50px; left: 0; } #t-right { top: 50px; right: 0; }
-  #touch-act { position: fixed; bottom: 24px; right: 24px; display: flex; flex-direction: row; gap: 14px; z-index: 30; }
-  .a-btn { padding: 16px 20px; background: rgba(90, 50, 20, 0.9); border: 2px solid #ffd700; color: #fff8ee; border-radius: 26px; font-weight: bold; font-size: 14px; text-align: center; touch-action: none; cursor: pointer; }
+  #touch-pad { position: absolute; bottom: 16px; left: 20px; width: 144px; height: 144px; z-index: 30; display: block; }
+  .t-btn { position: absolute; width: 48px; height: 48px; background: rgba(40, 26, 16, 0.85); border: 2px solid #ffd700; color: #ffd700; border-radius: 50%; font-size: 19px; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: pointer; }
+  #t-up { top: 0; left: 48px; } #t-down { bottom: 0; left: 48px; } #t-left { top: 48px; left: 0; } #t-right { top: 48px; right: 0; }
+  #touch-act { position: absolute; bottom: 20px; right: 20px; display: flex; flex-direction: row; gap: 12px; z-index: 30; }
+  .a-btn { padding: 14px 18px; background: rgba(90, 50, 20, 0.9); border: 2px solid #ffd700; color: #fff8ee; border-radius: 24px; font-weight: bold; font-size: 13px; text-align: center; touch-action: none; cursor: pointer; }
 </style>
 </head>
 <body>
+<div id="game-wrap">
+  <div id="start">
+    <h1 style="color:#ffd700; letter-spacing:4px; font-size:30px; margin-bottom:8px;">GRAND HOTEL PALACE</h1>
+    <p style="font-size:17px; color:#f5deb3;">[ НАЖМИТЕ ДЛЯ ВХОДА В ОТЕЛЬ ]</p>
+    <p style="color:#c2a682; font-size:13px;">Автоматический альбомный режим | Кнопки слева — шаг | Палец — обзор</p>
+  </div>
 
-<div id="rotate-hint">
-  <div style="font-size: 52px; margin-bottom: 12px;">📱↻</div>
-  <h2 style="margin: 0 0 8px 0; letter-spacing: 2px;">ПОВЕРНИТЕ ТЕЛЕФОН ГОРИЗОНТАЛЬНО</h2>
-  <p style="color: #f5deb3; font-size: 15px; max-width: 300px;">Игра работает в широком альбомном режиме. Разверните экран (и включите автоповорот в шторке телефона).</p>
-</div>
+  <div id="gameover">
+    <h1 style="color:#ff2a44; letter-spacing:4px; font-size:36px; margin-bottom:10px;">ВЫ ПРОИГРАЛИ</h1>
+    <p style="font-size:15px; color:#ffccd5; margin-bottom:18px;">Вы столкнулись с постояльцем в коридоре!</p>
+    <button class="restart-btn" style="font-size:15px; padding:12px 24px;">НАЧАТЬ ЗАНОВО</button>
+  </div>
 
-<div id="start">
-  <h1 style="color:#ffd700; letter-spacing:4px; font-size:32px; margin-bottom:8px;">GRAND HOTEL PALACE</h1>
-  <p style="font-size:18px; color:#f5deb3;">[ НАЖМИТЕ ДЛЯ ВХОДА В ОТЕЛЬ ]</p>
-  <p style="color:#c2a682; font-size:13px;">Альбомный режим | Кнопки слева — шаг | Палец по экрану — обзор</p>
-</div>
+  <div id="victory">
+    <h1 style="color:#ffd700; letter-spacing:4px; font-size:36px; margin-bottom:10px;">🏆 ВЫ ПОБЕДИЛИ! 🏆</h1>
+    <p style="font-size:16px; color:#d1fae5; margin-bottom:20px;">Вы прошли все этажи Grand Hotel Palace!</p>
+    <button class="restart-btn" style="font-size:15px; padding:12px 24px; background:#059669;">СЫГРАТЬ ЕЩЁ РАЗ</button>
+  </div>
 
-<div id="gameover">
-  <h1 style="color:#ff2a44; letter-spacing:4px; font-size:38px; margin-bottom:10px;">ВЫ ПРОИГРАЛИ</h1>
-  <p style="font-size:16px; color:#ffccd5; margin-bottom:20px;">Вы столкнулись с постояльцем в коридоре!</p>
-  <button class="restart-btn" style="font-size:16px; padding:12px 26px;">НАЧАТЬ ЗАНОВО</button>
-</div>
+  <div id="ui">
+    <div>🏛️ <span id="lvl" style="color:#ffd700;">ЭТАЖ 1: ХОЛЛ</span> | 🔑 <span id="q" style="color:#fff;">Найти золотой ключ</span></div>
+    <div style="margin-top:4px;">🛎️ <span id="inv" style="color:#d4af37;">Пусто</span> | 🎵 <span id="mus" style="color:#d4af37;">ВКЛ (M)</span></div>
+  </div>
+  <div id="cross"></div>
+  <div id="dlg"><h3 id="dt" style="margin:0 0 8px 0;color:#d4af37;"></h3><p id="dx" style="margin:0;line-height:1.5;"></p><div id="dc"></div></div>
 
-<div id="victory">
-  <h1 style="color:#ffd700; letter-spacing:4px; font-size:38px; margin-bottom:10px;">🏆 ВЫ ПОБЕДИЛИ! 🏆</h1>
-  <p style="font-size:17px; color:#d1fae5; margin-bottom:22px;">Вы прошли все этажи Grand Hotel Palace!</p>
-  <button class="restart-btn" style="font-size:16px; padding:12px 26px; background:#059669;">СЫГРАТЬ ЕЩЁ РАЗ</button>
-</div>
+  <div id="touch-pad">
+    <div class="t-btn" id="t-up">▲</div>
+    <div class="t-btn" id="t-down">▼</div>
+    <div class="t-btn" id="t-left">◄</div>
+    <div class="t-btn" id="t-right">►</div>
+  </div>
+  <div id="touch-act">
+    <div class="a-btn" id="t-use">🔑 ДЕЙСТВИЕ</div>
+    <div class="a-btn" id="t-hit">🪄 ТРОСТЬ</div>
+  </div>
 
-<div id="ui">
-  <div>🏛️ <span id="lvl" style="color:#ffd700;">ЭТАЖ 1: ХОЛЛ</span> | 🔑 <span id="q" style="color:#fff;">Найти золотой ключ</span></div>
-  <div style="margin-top:4px;">🛎️ <span id="inv" style="color:#d4af37;">Пусто</span> | 🎵 <span id="mus" style="color:#d4af37;">ВКЛ (M)</span></div>
+  <canvas id="c"></canvas>
 </div>
-<div id="cross"></div>
-<div id="dlg"><h3 id="dt" style="margin:0 0 8px 0;color:#d4af37;"></h3><p id="dx" style="margin:0;line-height:1.5;"></p><div id="dc"></div></div>
-
-<div id="touch-pad">
-  <div class="t-btn" id="t-up">▲</div>
-  <div class="t-btn" id="t-down">▼</div>
-  <div class="t-btn" id="t-left">◄</div>
-  <div class="t-btn" id="t-right">►</div>
-</div>
-<div id="touch-act">
-  <div class="a-btn" id="t-use">🔑 ДЕЙСТВИЕ</div>
-  <div class="a-btn" id="t-hit">🪄 ТРОСТЬ</div>
-</div>
-
-<canvas id="c"></canvas>
 
 <script>
-const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
-const resize = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+const wrap = document.getElementById('game-wrap'), canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
+const isForcedLandscape = () => innerHeight > innerWidth && innerWidth <= 900;
+const resize = () => {
+  if (isForcedLandscape()) { canvas.width = innerHeight; canvas.height = innerWidth; }
+  else { canvas.width = innerWidth; canvas.height = innerHeight; }
+};
 addEventListener('resize', resize); resize();
 
 let musicOn = false, musicTimer = null;
@@ -163,7 +167,7 @@ npcImg.onload = () => {
 const player = { x: 2.5, y: 7.5, dir: -Math.PI / 2, speed: 3.4, rotSpeed: 2.2, bob: 0, recoil: 0 };
 const npc = { x: 5.5, y: 3.5, dir: 0, speed: 1.5, walk: 0, turnTimer: 0, redFlash: 0 };
 const state = { started: false, dlg: false, hasKey: false, fixed: false, over: false, level: 1 }, keys = {};
-let drag = false, moved = false, lastTouchX = null;
+let drag = false, moved = false, lastTouchPos = null;
 
 function resetGame() {
   state.level = 1; textures = texLvl1; map = mapLvl1.map(r => r.split('').map(Number));
@@ -181,14 +185,6 @@ document.querySelectorAll('.restart-btn').forEach(b => b.onclick = resetGame);
 const startGame = () => {
   document.getElementById('start').style.display = 'none';
   state.started = true; toggleHotelMusic(true);
-  // Попытка автоматически перевести экран в полноэкранный альбомный режим
-  try {
-    if (document.documentElement.requestFullscreen) {
-      document.documentElement.requestFullscreen().then(() => {
-        if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
-      }).catch(() => {});
-    }
-  } catch (e) {}
 };
 document.getElementById('start').onclick = startGame;
 document.getElementById('start').addEventListener('touchstart', e => { e.preventDefault(); startGame(); }, { passive: false });
@@ -207,12 +203,17 @@ document.getElementById('t-use').onclick = () => { if (state.started && !state.d
 document.getElementById('t-hit').addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); if (state.started && !state.dlg && !state.over) swingStaff(); }, { passive: false });
 document.getElementById('t-hit').onclick = () => { if (state.started && !state.dlg && !state.over) swingStaff(); };
 
-canvas.addEventListener('touchstart', e => { if (e.touches.length === 1) lastTouchX = e.touches[0].clientX; }, { passive: true });
-canvas.addEventListener('touchmove', e => {
-  if (!state.started || state.dlg || state.over || lastTouchX === null) return;
-  const cx = e.touches[0].clientX; player.dir += (cx - lastTouchX) * 0.008; lastTouchX = cx;
+// Умный поворот камеры пальцем (учитывает разворот экрана на 90 градусов)
+canvas.addEventListener('touchstart', e => {
+  if (e.touches.length === 1) lastTouchPos = isForcedLandscape() ? e.touches[0].clientY : e.touches[0].clientX;
 }, { passive: true });
-canvas.addEventListener('touchend', () => { lastTouchX = null; });
+canvas.addEventListener('touchmove', e => {
+  if (!state.started || state.dlg || state.over || lastTouchPos === null) return;
+  const cur = isForcedLandscape() ? e.touches[0].clientY : e.touches[0].clientX;
+  player.dir += (cur - lastTouchPos) * 0.008;
+  lastTouchPos = cur;
+}, { passive: true });
+canvas.addEventListener('touchend', () => { lastTouchPos = null; });
 
 addEventListener('mousedown', e => { if (e.target === canvas && state.started && !state.dlg && !state.over) { drag = true; moved = false; } });
 addEventListener('mouseup', () => { if (drag && !moved && state.started && !state.dlg && !state.over) swingStaff(); drag = false; });
