@@ -9,27 +9,25 @@
   canvas { display: block; width: 100vw; height: 100vh; }
   #ui { position: absolute; top: 12px; left: 14px; color: #f5deb3; text-shadow: 0 2px 8px rgba(0,0,0,0.95); pointer-events: none; z-index: 5; font-size: 14px; font-weight: 600; max-width: 65%; }
   #cross { position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; border: 1.5px solid rgba(255, 240, 210, 0.85); border-radius: 50%; transform: translate(-50%,-50%); pointer-events: none; box-shadow: 0 0 8px #d4af37; }
-  #dlg { position: absolute; bottom: 25px; left: 50%; transform: translateX(-50%); width: 85%; max-width: 520px; background: rgba(26, 18, 12, 0.96); border: 2px solid #d4af37; color: #fff8ee; padding: 18px; display: none; z-index: 15; border-radius: 12px; }
+  #dlg { position: absolute; bottom: 180px; left: 50%; transform: translateX(-50%); width: 86%; max-width: 500px; background: rgba(26, 18, 12, 0.96); border: 2px solid #d4af37; color: #fff8ee; padding: 16px; display: none; z-index: 35; border-radius: 12px; }
   button { background: #6e441e; color: #fff8ee; border: 1.5px solid #d4af37; padding: 10px 18px; margin: 10px 8px 0 0; cursor: pointer; font-size: 14px; border-radius: 8px; font-weight: bold; }
-  button:hover { background: #d4af37; color: #1a110a; }
-  #start, #gameover, #victory { position: absolute; inset: 0; background: radial-gradient(circle, #3d2817 0%, #1c1109 65%, #0d0704 100%); color: #fff8ee; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; z-index: 20; text-align: center; padding: 20px; }
-  #gameover { background: radial-gradient(circle, #4a0a12 0%, #1a0306 75%, #000 100%); display: none; z-index: 25; }
-  #victory { background: radial-gradient(circle, #0b4f3a 0%, #06261c 65%, #020d0a 100%); display: none; z-index: 26; }
-  /* Сенсорные кнопки для телефона */
-  #touch-pad { position: absolute; bottom: 20px; left: 20px; width: 140px; height: 140px; z-index: 12; display: none; }
-  .t-btn { position: absolute; width: 46px; height: 46px; background: rgba(40, 26, 16, 0.72); border: 2px solid #d4af37; color: #ffd700; border-radius: 50%; font-size: 18px; display: flex; align-items: center; justify-content: center; touch-action: none; }
-  #t-up { top: 0; left: 47px; } #t-down { bottom: 0; left: 47px; } #t-left { top: 47px; left: 0; } #t-right { top: 47px; right: 0; }
-  #touch-act { position: absolute; bottom: 25px; right: 20px; display: none; flex-direction: column; gap: 12px; z-index: 12; }
-  .a-btn { padding: 12px 16px; background: rgba(90, 50, 20, 0.85); border: 2px solid #ffd700; color: #fff8ee; border-radius: 24px; font-weight: bold; font-size: 13px; text-align: center; touch-action: none; }
-  @media (pointer: coarse), (max-width: 900px) { #touch-pad { display: block; } #touch-act { display: flex; } }
+  #start, #gameover, #victory { position: absolute; inset: 0; background: radial-gradient(circle, #3d2817 0%, #1c1109 65%, #0d0704 100%); color: #fff8ee; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; z-index: 40; text-align: center; padding: 20px; }
+  #gameover { background: radial-gradient(circle, #4a0a12 0%, #1a0306 75%, #000 100%); display: none; z-index: 45; }
+  #victory { background: radial-gradient(circle, #0b4f3a 0%, #06261c 65%, #020d0a 100%); display: none; z-index: 46; }
+  /* Кнопки управления всегда видны внизу экрана */
+  #touch-pad { position: fixed; bottom: 20px; left: 20px; width: 150px; height: 150px; z-index: 30; display: block; }
+  .t-btn { position: absolute; width: 50px; height: 50px; background: rgba(40, 26, 16, 0.85); border: 2px solid #ffd700; color: #ffd700; border-radius: 50%; font-size: 20px; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: pointer; }
+  #t-up { top: 0; left: 50px; } #t-down { bottom: 0; left: 50px; } #t-left { top: 50px; left: 0; } #t-right { top: 50px; right: 0; }
+  #touch-act { position: fixed; bottom: 25px; right: 20px; display: flex; flex-direction: column; gap: 14px; z-index: 30; }
+  .a-btn { padding: 14px 18px; background: rgba(90, 50, 20, 0.9); border: 2px solid #ffd700; color: #fff8ee; border-radius: 24px; font-weight: bold; font-size: 14px; text-align: center; touch-action: none; cursor: pointer; }
 </style>
 </head>
 <body>
 
 <div id="start">
   <h1 style="color:#ffd700; letter-spacing:4px; font-size:32px; margin-bottom:8px;">GRAND HOTEL PALACE</h1>
-  <p style="font-size:17px; color:#f5deb3;">[ НАЖМИТЕ ДЛЯ ВХОДА В ОТЕЛЬ ]</p>
-  <p style="color:#c2a682; font-size:13px;">ПК: WASD + мышь + E / F | Телефон: кнопки на экране + палец для обзора</p>
+  <p style="font-size:18px; color:#f5deb3;">[ НАЖМИТЕ ДЛЯ ВХОДА В ОТЕЛЬ ]</p>
+  <p style="color:#c2a682; font-size:13px;">Кнопки внизу — ходить | Палец по экрану — обзор</p>
 </div>
 
 <div id="gameover">
@@ -39,7 +37,7 @@
 </div>
 
 <div id="victory">
-  <h1 style="color:#ffd700; text-shadow: 0 0 25px #00ffaa; letter-spacing:4px; font-size:38px; margin-bottom:10px;">🏆 ВЫ ПОБЕДИЛИ! 🏆</h1>
+  <h1 style="color:#ffd700; letter-spacing:4px; font-size:38px; margin-bottom:10px;">🏆 ВЫ ПОБЕДИЛИ! 🏆</h1>
   <p style="font-size:17px; color:#d1fae5; margin-bottom:22px;">Вы прошли все этажи Grand Hotel Palace!</p>
   <button class="restart-btn" style="font-size:16px; padding:12px 26px; background:#059669;">СЫГРАТЬ ЕЩЁ РАЗ</button>
 </div>
@@ -94,8 +92,7 @@ function toggleHotelMusic(forceStart) {
       step++;
     } catch(e) {}
   };
-  playChord();
-  musicTimer = setInterval(playChord, 2400);
+  playChord(); musicTimer = setInterval(playChord, 2400);
 }
 
 function playBellSound() {
@@ -110,8 +107,7 @@ function playBellSound() {
 
 function createHotelWall(type, lvl) {
   const tc = document.createElement('canvas'); tc.width = 512; tc.height = 1024;
-  const g = tc.getContext('2d');
-  const bg = g.createLinearGradient(0, 0, 0, 1024);
+  const g = tc.getContext('2d'), bg = g.createLinearGradient(0, 0, 0, 1024);
   if (lvl === 1) { bg.addColorStop(0, '#c7b299'); bg.addColorStop(0.35, '#e8dcc8'); bg.addColorStop(0.75, '#d6c5ad'); bg.addColorStop(1, '#8c7862'); }
   else { bg.addColorStop(0, '#062c22'); bg.addColorStop(0.35, '#0f5945'); bg.addColorStop(0.75, '#0a3d2f'); bg.addColorStop(1, '#041a14'); }
   g.fillStyle = bg; g.fillRect(0, 0, 512, 1024);
@@ -161,8 +157,7 @@ const state = { started: false, dlg: false, hasKey: false, fixed: false, over: f
 let drag = false, moved = false, lastTouchX = null;
 
 function resetGame() {
-  state.level = 1; textures = texLvl1;
-  map = mapLvl1.map(r => r.split('').map(Number));
+  state.level = 1; textures = texLvl1; map = mapLvl1.map(r => r.split('').map(Number));
   player.x = 2.5; player.y = 7.5; player.dir = -Math.PI / 2; player.recoil = 0;
   npc.x = 5.5; npc.y = 3.5; npc.dir = 0; npc.speed = 1.5; npc.redFlash = 0;
   state.hasKey = false; state.fixed = false; state.dlg = false; state.over = false;
@@ -174,34 +169,32 @@ function resetGame() {
 }
 document.querySelectorAll('.restart-btn').forEach(b => b.onclick = resetGame);
 
-document.getElementById('start').onclick = () => {
-  document.getElementById('start').style.display = 'none';
-  state.started = true; toggleHotelMusic(true);
-};
+const startGame = () => { document.getElementById('start').style.display = 'none'; state.started = true; toggleHotelMusic(true); };
+document.getElementById('start').onclick = startGame;
+document.getElementById('start').addEventListener('touchstart', e => { e.preventDefault(); startGame(); }, { passive: false });
 
-// Привязка сенсорных кнопок телефона
 function bindTouchKey(id, code) {
   const el = document.getElementById(id);
-  el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); keys[code] = true; }, { passive: false });
-  el.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); keys[code] = false; }, { passive: false });
+  const on = e => { e.preventDefault(); e.stopPropagation(); keys[code] = true; };
+  const off = e => { e.preventDefault(); e.stopPropagation(); keys[code] = false; };
+  el.addEventListener('touchstart', on, { passive: false }); el.addEventListener('touchend', off, { passive: false });
+  el.addEventListener('mousedown', on); el.addEventListener('mouseup', off); el.addEventListener('mouseleave', off);
 }
 bindTouchKey('t-up', 'KeyW'); bindTouchKey('t-down', 'KeyS'); bindTouchKey('t-left', 'KeyA'); bindTouchKey('t-right', 'KeyD');
 
 document.getElementById('t-use').addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); if (state.started && !state.dlg && !state.over) checkAction(); }, { passive: false });
+document.getElementById('t-use').onclick = () => { if (state.started && !state.dlg && !state.over) checkAction(); };
 document.getElementById('t-hit').addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); if (state.started && !state.dlg && !state.over) swingStaff(); }, { passive: false });
+document.getElementById('t-hit').onclick = () => { if (state.started && !state.dlg && !state.over) swingStaff(); };
 
-// Поворот камеры проведением пальца по экрану
 canvas.addEventListener('touchstart', e => { if (e.touches.length === 1) lastTouchX = e.touches[0].clientX; }, { passive: true });
 canvas.addEventListener('touchmove', e => {
   if (!state.started || state.dlg || state.over || lastTouchX === null) return;
-  const cx = e.touches[0].clientX;
-  player.dir += (cx - lastTouchX) * 0.007;
-  lastTouchX = cx;
+  const cx = e.touches[0].clientX; player.dir += (cx - lastTouchX) * 0.008; lastTouchX = cx;
 }, { passive: true });
 canvas.addEventListener('touchend', () => { lastTouchX = null; });
 
-// Управление с ПК
-addEventListener('mousedown', () => { if (state.started && !state.dlg && !state.over) { drag = true; moved = false; } });
+addEventListener('mousedown', e => { if (e.target === canvas && state.started && !state.dlg && !state.over) { drag = true; moved = false; } });
 addEventListener('mouseup', () => { if (drag && !moved && state.started && !state.dlg && !state.over) swingStaff(); drag = false; });
 addEventListener('mousemove', e => { if (state.started && !state.dlg && !state.over && drag) { if (Math.abs(e.movementX) > 1) moved = true; player.dir += e.movementX * 0.0045; } });
 addEventListener('keydown', e => {
