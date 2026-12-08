@@ -6,45 +6,38 @@
 <title>Grand Hotel 3D</title>
 <style>
   html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #120c08; font-family: 'Segoe UI', sans-serif; user-select: none; touch-action: none; }
-  #game-wrap { position: fixed; top: 0; left: 0; width: 100dvw; height: 100dvh; overflow: hidden; transform-origin: top left; }
-  @media screen and (orientation: portrait) and (max-width: 900px) {
-    #game-wrap {
-      width: 100dvh;
-      height: 100dvw;
-      transform: rotate(90deg) translateY(-100%);
-    }
-  }
+  #game-wrap { position: fixed; top: 0; left: 0; overflow: hidden; transform-origin: top left; background: #120c08; }
   canvas { display: block; width: 100%; height: 100%; }
   #ui { position: absolute; top: 10px; left: 16px; color: #f5deb3; text-shadow: 0 2px 8px rgba(0,0,0,0.95); pointer-events: none; z-index: 5; font-size: 13px; font-weight: 600; max-width: 65%; }
   #cross { position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; border: 1.5px solid rgba(255, 240, 210, 0.85); border-radius: 50%; transform: translate(-50%,-50%); pointer-events: none; box-shadow: 0 0 8px #d4af37; }
-  #dlg { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); width: 62%; max-width: 500px; background: rgba(26, 18, 12, 0.96); border: 2px solid #d4af37; color: #fff8ee; padding: 14px; display: none; z-index: 35; border-radius: 12px; }
+  #dlg { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); width: 62%; max-width: 500px; background: rgba(26, 18, 12, 0.96); border: 2px solid #d4af37; color: #fff8ee; padding: 14px; display: none; z-index: 35; border-radius: 12px; }
   button { background: #6e441e; color: #fff8ee; border: 1.5px solid #d4af37; padding: 9px 16px; margin: 8px 8px 0 0; cursor: pointer; font-size: 13px; border-radius: 8px; font-weight: bold; }
   #start, #gameover, #victory { position: absolute; inset: 0; background: radial-gradient(circle, #3d2817 0%, #1c1109 65%, #0d0704 100%); color: #fff8ee; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; z-index: 40; text-align: center; padding: 20px; }
   #gameover { background: radial-gradient(circle, #4a0a12 0%, #1a0306 75%, #000 100%); display: none; z-index: 45; }
   #victory { background: radial-gradient(circle, #0b4f3a 0%, #06261c 65%, #020d0a 100%); display: none; z-index: 46; }
-  #touch-pad { position: absolute; bottom: calc(22px + env(safe-area-inset-bottom, 12px)); left: calc(24px + env(safe-area-inset-left, 12px)); width: 138px; height: 138px; z-index: 30; display: block; }
-  .t-btn { position: absolute; width: 46px; height: 46px; background: rgba(40, 26, 16, 0.88); border: 2px solid #ffd700; color: #ffd700; border-radius: 50%; font-size: 18px; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.6); }
-  #t-up { top: 0; left: 46px; } #t-down { bottom: 0; left: 46px; } #t-left { top: 46px; left: 0; } #t-right { top: 46px; right: 0; }
-  #touch-act { position: absolute; bottom: calc(26px + env(safe-area-inset-bottom, 12px)); right: calc(36px + env(safe-area-inset-right, 24px)); display: flex; flex-direction: column; gap: 10px; z-index: 30; }
-  .a-btn { padding: 12px 16px; background: rgba(90, 50, 20, 0.92); border: 2px solid #ffd700; color: #fff8ee; border-radius: 22px; font-weight: bold; font-size: 13px; text-align: center; touch-action: none; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.6); }
+  #touch-pad { position: absolute; bottom: 20px; left: 22px; width: 132px; height: 132px; z-index: 30; display: block; }
+  .t-btn { position: absolute; width: 44px; height: 44px; background: rgba(40, 26, 16, 0.88); border: 2px solid #ffd700; color: #ffd700; border-radius: 50%; font-size: 18px; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.6); }
+  #t-up { top: 0; left: 44px; } #t-down { bottom: 0; left: 44px; } #t-left { top: 44px; left: 0; } #t-right { top: 44px; right: 0; }
+  #touch-act { position: absolute; bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 10px; z-index: 30; }
+  .a-btn { padding: 11px 15px; background: rgba(90, 50, 20, 0.92); border: 2px solid #ffd700; color: #fff8ee; border-radius: 22px; font-weight: bold; font-size: 13px; text-align: center; touch-action: none; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.6); }
 </style>
 </head>
 <body>
 <div id="game-wrap">
   <div id="start">
-    <h1 style="color:#ffd700; letter-spacing:4px; font-size:30px; margin-bottom:8px;">GRAND HOTEL PALACE</h1>
+    <h1 style="color:#ffd700; letter-spacing:4px; font-size:28px; margin-bottom:8px;">GRAND HOTEL PALACE</h1>
     <p style="font-size:17px; color:#f5deb3;">[ НАЖМИТЕ ДЛЯ ВХОДА В ОТЕЛЬ ]</p>
     <p style="color:#c2a682; font-size:13px;">Автоматический альбомный режим | Кнопки слева — шаг | Палец — обзор</p>
   </div>
 
   <div id="gameover">
-    <h1 style="color:#ff2a44; letter-spacing:4px; font-size:36px; margin-bottom:10px;">ВЫ ПРОИГРАЛИ</h1>
+    <h1 style="color:#ff2a44; letter-spacing:4px; font-size:34px; margin-bottom:10px;">ВЫ ПРОИГРАЛИ</h1>
     <p style="font-size:15px; color:#ffccd5; margin-bottom:18px;">Вы столкнулись с постояльцем в коридоре!</p>
     <button class="restart-btn" style="font-size:15px; padding:12px 24px;">НАЧАТЬ ЗАНОВО</button>
   </div>
 
   <div id="victory">
-    <h1 style="color:#ffd700; letter-spacing:4px; font-size:36px; margin-bottom:10px;">🏆 ВЫ ПОБЕДИЛИ! 🏆</h1>
+    <h1 style="color:#ffd700; letter-spacing:4px; font-size:34px; margin-bottom:10px;">🏆 ВЫ ПОБЕДИЛИ! 🏆</h1>
     <p style="font-size:16px; color:#d1fae5; margin-bottom:20px;">Вы прошли все этажи Grand Hotel Palace!</p>
     <button class="restart-btn" style="font-size:15px; padding:12px 24px; background:#059669;">СЫГРАТЬ ЕЩЁ РАЗ</button>
   </div>
@@ -72,12 +65,29 @@
 
 <script>
 const wrap = document.getElementById('game-wrap'), canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
-const isForcedLandscape = () => innerHeight > innerWidth && innerWidth <= 900;
-const resize = () => {
-  canvas.width = wrap.clientWidth || (isForcedLandscape() ? innerHeight : innerWidth);
-  canvas.height = wrap.clientHeight || (isForcedLandscape() ? innerWidth : innerHeight);
-};
-addEventListener('resize', resize); setTimeout(resize, 50); resize();
+const isForcedLandscape = () => window.innerHeight > window.innerWidth && window.innerWidth <= 900;
+
+// Точная подгонка размера под реальную видимую область браузера на Android
+function resize() {
+  const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+  const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  if (isForcedLandscape()) {
+    wrap.style.width = vh + 'px';
+    wrap.style.height = vw + 'px';
+    wrap.style.transform = `translate(${vw}px, 0px) rotate(90deg)`;
+    canvas.width = Math.floor(vh);
+    canvas.height = Math.floor(vw);
+  } else {
+    wrap.style.width = vw + 'px';
+    wrap.style.height = vh + 'px';
+    wrap.style.transform = 'none';
+    canvas.width = Math.floor(vw);
+    canvas.height = Math.floor(vh);
+  }
+}
+addEventListener('resize', resize);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
+setTimeout(resize, 100); resize();
 
 let musicOn = false, musicTimer = null;
 function toggleHotelMusic(forceStart) {
@@ -147,7 +157,6 @@ const mapLvl1 = ["111111111111","100001000041","101101011101","101000000101","10
 const mapLvl2 = ["111111111111","100010000041","101010111101","101000000101","101112110001","100000010101","101111010131","100000000001","111111111111"];
 let map = mapLvl1.map(r => r.split('').map(Number));
 
-// Безопасная загрузка hero.png с проверкой регистра и защитой от ошибок
 const npcImg = new Image();
 let cleanSprite = null, redSprite = null, triedUpper = false;
 
@@ -165,7 +174,7 @@ npcImg.onload = () => {
     rctx.globalCompositeOperation = 'source-atop'; rctx.fillStyle = '#ff1830'; rctx.fillRect(0, 0, rc.width, rc.height);
     redSprite = rc;
   } catch (e) {
-    cleanSprite = npcImg; // Если браузер заблокировал getImageData, рисуем картинку напрямую
+    cleanSprite = npcImg;
   }
 };
 npcImg.onerror = () => {
@@ -370,7 +379,6 @@ function drawNPC(sx, horizon, baseWallH) {
     }
     ctx.restore();
   } else {
-    // Резервный силуэт постояльца, если файл hero.png ещё не загрузился
     const s = charH / 200, swing = walkCycle * 8 * s;
     ctx.fillStyle = npc.redFlash > 0 ? '#dc2626' : '#1e293b';
     ctx.fillRect(sx - 18*s, floorY - 75*s + swing, 14*s, 75*s - swing);
