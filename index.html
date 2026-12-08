@@ -2,46 +2,66 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Grand Hotel 3D</title>
 <style>
-  body { margin: 0; overflow: hidden; background: #120c08; font-family: 'Segoe UI', sans-serif; user-select: none; }
+  body { margin: 0; overflow: hidden; background: #120c08; font-family: 'Segoe UI', sans-serif; user-select: none; touch-action: none; }
   canvas { display: block; width: 100vw; height: 100vh; }
-  #ui { position: absolute; top: 18px; left: 20px; color: #f5deb3; text-shadow: 0 2px 8px rgba(0,0,0,0.95); pointer-events: none; z-index: 5; font-size: 16px; font-weight: 600; }
+  #ui { position: absolute; top: 12px; left: 14px; color: #f5deb3; text-shadow: 0 2px 8px rgba(0,0,0,0.95); pointer-events: none; z-index: 5; font-size: 14px; font-weight: 600; max-width: 65%; }
   #cross { position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; border: 1.5px solid rgba(255, 240, 210, 0.85); border-radius: 50%; transform: translate(-50%,-50%); pointer-events: none; box-shadow: 0 0 8px #d4af37; }
-  #dlg { position: absolute; bottom: 35px; left: 50%; transform: translateX(-50%); width: 60%; background: rgba(26, 18, 12, 0.96); border: 2px solid #d4af37; color: #fff8ee; padding: 24px; display: none; z-index: 10; border-radius: 12px; }
-  button { background: #6e441e; color: #fff8ee; border: 1.5px solid #d4af37; padding: 10px 20px; margin: 12px 10px 0 0; cursor: pointer; font-size: 14px; border-radius: 8px; font-weight: bold; }
+  #dlg { position: absolute; bottom: 25px; left: 50%; transform: translateX(-50%); width: 85%; max-width: 520px; background: rgba(26, 18, 12, 0.96); border: 2px solid #d4af37; color: #fff8ee; padding: 18px; display: none; z-index: 15; border-radius: 12px; }
+  button { background: #6e441e; color: #fff8ee; border: 1.5px solid #d4af37; padding: 10px 18px; margin: 10px 8px 0 0; cursor: pointer; font-size: 14px; border-radius: 8px; font-weight: bold; }
   button:hover { background: #d4af37; color: #1a110a; }
-  #start, #gameover, #victory { position: absolute; inset: 0; background: radial-gradient(circle, #3d2817 0%, #1c1109 65%, #0d0704 100%); color: #fff8ee; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; z-index: 20; text-align: center; }
+  #start, #gameover, #victory { position: absolute; inset: 0; background: radial-gradient(circle, #3d2817 0%, #1c1109 65%, #0d0704 100%); color: #fff8ee; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; z-index: 20; text-align: center; padding: 20px; }
   #gameover { background: radial-gradient(circle, #4a0a12 0%, #1a0306 75%, #000 100%); display: none; z-index: 25; }
   #victory { background: radial-gradient(circle, #0b4f3a 0%, #06261c 65%, #020d0a 100%); display: none; z-index: 26; }
+  /* Сенсорные кнопки для телефона */
+  #touch-pad { position: absolute; bottom: 20px; left: 20px; width: 140px; height: 140px; z-index: 12; display: none; }
+  .t-btn { position: absolute; width: 46px; height: 46px; background: rgba(40, 26, 16, 0.72); border: 2px solid #d4af37; color: #ffd700; border-radius: 50%; font-size: 18px; display: flex; align-items: center; justify-content: center; touch-action: none; }
+  #t-up { top: 0; left: 47px; } #t-down { bottom: 0; left: 47px; } #t-left { top: 47px; left: 0; } #t-right { top: 47px; right: 0; }
+  #touch-act { position: absolute; bottom: 25px; right: 20px; display: none; flex-direction: column; gap: 12px; z-index: 12; }
+  .a-btn { padding: 12px 16px; background: rgba(90, 50, 20, 0.85); border: 2px solid #ffd700; color: #fff8ee; border-radius: 24px; font-weight: bold; font-size: 13px; text-align: center; touch-action: none; }
+  @media (pointer: coarse), (max-width: 900px) { #touch-pad { display: block; } #touch-act { display: flex; } }
 </style>
 </head>
 <body>
 
 <div id="start">
-  <h1 style="color:#ffd700; letter-spacing:5px; font-size:38px; margin-bottom:8px;">GRAND HOTEL PALACE</h1>
-  <p style="font-size:18px; color:#f5deb3;">[ НАЖМИТЕ ДЛЯ ВХОДА В ХОЛЛ ОТЕЛЯ ]</p>
-  <p style="color:#c2a682; font-size:14px;">WASD — шаг | ЛКМ + мышь или ← → — обзор | E / Пробел — действие | ЛКМ / F — трость | M — музыка</p>
+  <h1 style="color:#ffd700; letter-spacing:4px; font-size:32px; margin-bottom:8px;">GRAND HOTEL PALACE</h1>
+  <p style="font-size:17px; color:#f5deb3;">[ НАЖМИТЕ ДЛЯ ВХОДА В ОТЕЛЬ ]</p>
+  <p style="color:#c2a682; font-size:13px;">ПК: WASD + мышь + E / F | Телефон: кнопки на экране + палец для обзора</p>
 </div>
 
 <div id="gameover">
-  <h1 style="color:#ff2a44; letter-spacing:5px; font-size:44px; margin-bottom:10px;">ВЫ ПРОИГРАЛИ</h1>
-  <p style="font-size:18px; color:#ffccd5; margin-bottom:20px;">Вы столкнулись с постояльцем в коридоре!</p>
-  <button class="restart-btn" style="font-size:16px; padding:12px 28px;">НАЧАТЬ ЗАНОВО</button>
+  <h1 style="color:#ff2a44; letter-spacing:4px; font-size:38px; margin-bottom:10px;">ВЫ ПРОИГРАЛИ</h1>
+  <p style="font-size:16px; color:#ffccd5; margin-bottom:20px;">Вы столкнулись с постояльцем в коридоре!</p>
+  <button class="restart-btn" style="font-size:16px; padding:12px 26px;">НАЧАТЬ ЗАНОВО</button>
 </div>
 
 <div id="victory">
-  <h1 style="color:#ffd700; text-shadow: 0 0 25px #00ffaa; letter-spacing:5px; font-size:46px; margin-bottom:10px;">🏆 ВЫ ПОБЕДИЛИ! 🏆</h1>
-  <p style="font-size:19px; color:#d1fae5; margin-bottom:22px;">Вы прошли все этажи Grand Hotel Palace и добрались до Пентхауса!</p>
-  <button class="restart-btn" style="font-size:16px; padding:12px 28px; background:#059669;">СЫГРАТЬ ЕЩЁ РАЗ</button>
+  <h1 style="color:#ffd700; text-shadow: 0 0 25px #00ffaa; letter-spacing:4px; font-size:38px; margin-bottom:10px;">🏆 ВЫ ПОБЕДИЛИ! 🏆</h1>
+  <p style="font-size:17px; color:#d1fae5; margin-bottom:22px;">Вы прошли все этажи Grand Hotel Palace!</p>
+  <button class="restart-btn" style="font-size:16px; padding:12px 26px; background:#059669;">СЫГРАТЬ ЕЩЁ РАЗ</button>
 </div>
 
 <div id="ui">
-  <div>🏛️ <span id="lvl" style="color:#ffd700;">ЭТАЖ 1: ХОЛЛ</span> | 🔑 <span id="q" style="color:#fff;">Найти золотой ключ (сейф в правом крыле)</span></div>
-  <div style="margin-top:4px;">🛎️ ИНВЕНТАРЬ: <span id="inv" style="color:#d4af37;">Пусто</span> | 🎵 МУЗЫКА: <span id="mus" style="color:#d4af37;">ВКЛ (M)</span></div>
+  <div>🏛️ <span id="lvl" style="color:#ffd700;">ЭТАЖ 1: ХОЛЛ</span> | 🔑 <span id="q" style="color:#fff;">Найти золотой ключ</span></div>
+  <div style="margin-top:4px;">🛎️ <span id="inv" style="color:#d4af37;">Пусто</span> | 🎵 <span id="mus" style="color:#d4af37;">ВКЛ (M)</span></div>
 </div>
 <div id="cross"></div>
 <div id="dlg"><h3 id="dt" style="margin:0 0 8px 0;color:#d4af37;"></h3><p id="dx" style="margin:0;line-height:1.5;"></p><div id="dc"></div></div>
+
+<div id="touch-pad">
+  <div class="t-btn" id="t-up">▲</div>
+  <div class="t-btn" id="t-down">▼</div>
+  <div class="t-btn" id="t-left">◄</div>
+  <div class="t-btn" id="t-right">►</div>
+</div>
+<div id="touch-act">
+  <div class="a-btn" id="t-use">🔑 ДЕЙСТВИЕ</div>
+  <div class="a-btn" id="t-hit">🪄 ТРОСТЬ</div>
+</div>
+
 <canvas id="c"></canvas>
 
 <script>
@@ -88,18 +108,13 @@ function playBellSound() {
   } catch(e) {}
 }
 
-// Генератор стен: lvl=1 (кремовый холл), lvl=2 (изумрудно-золотой Президентский люкс)
 function createHotelWall(type, lvl) {
   const tc = document.createElement('canvas'); tc.width = 512; tc.height = 1024;
   const g = tc.getContext('2d');
   const bg = g.createLinearGradient(0, 0, 0, 1024);
-  if (lvl === 1) {
-    bg.addColorStop(0, '#c7b299'); bg.addColorStop(0.35, '#e8dcc8'); bg.addColorStop(0.75, '#d6c5ad'); bg.addColorStop(1, '#8c7862');
-  } else {
-    bg.addColorStop(0, '#062c22'); bg.addColorStop(0.35, '#0f5945'); bg.addColorStop(0.75, '#0a3d2f'); bg.addColorStop(1, '#041a14');
-  }
+  if (lvl === 1) { bg.addColorStop(0, '#c7b299'); bg.addColorStop(0.35, '#e8dcc8'); bg.addColorStop(0.75, '#d6c5ad'); bg.addColorStop(1, '#8c7862'); }
+  else { bg.addColorStop(0, '#062c22'); bg.addColorStop(0.35, '#0f5945'); bg.addColorStop(0.75, '#0a3d2f'); bg.addColorStop(1, '#041a14'); }
   g.fillStyle = bg; g.fillRect(0, 0, 512, 1024);
-
   g.strokeStyle = lvl === 1 ? 'rgba(166, 138, 100, 0.22)' : 'rgba(255, 215, 0, 0.28)'; g.lineWidth = 2;
   for (let y = 140; y < 680; y += 130) for (let x = 85; x < 450; x += 170) {
     g.beginPath(); g.moveTo(x, y-24); g.lineTo(x+18, y); g.lineTo(x, y+24); g.lineTo(x-18, y); g.closePath(); g.stroke();
@@ -107,13 +122,10 @@ function createHotelWall(type, lvl) {
   g.fillStyle = lvl === 1 ? '#faf5eb' : '#11221d'; g.fillRect(0, 0, 512, 68);
   g.fillStyle = '#d4af37'; g.fillRect(0, 68, 512, 6);
   g.strokeStyle = lvl === 1 ? '#faf5eb' : '#d4af37'; g.lineWidth = 8; g.strokeRect(48, 125, 416, 560);
-
   const wood = g.createLinearGradient(0, 740, 0, 1024);
-  if (lvl === 1) { wood.addColorStop(0, '#5c3a21'); wood.addColorStop(1, '#26160b'); }
-  else { wood.addColorStop(0, '#141e1b'); wood.addColorStop(1, '#070c0a'); }
+  if (lvl === 1) { wood.addColorStop(0, '#5c3a21'); wood.addColorStop(1, '#26160b'); } else { wood.addColorStop(0, '#141e1b'); wood.addColorStop(1, '#070c0a'); }
   g.fillStyle = wood; g.fillRect(0, 740, 512, 284);
   g.fillStyle = '#d4af37'; g.fillRect(0, 736, 512, 6);
-
   if (type === 2) { g.fillStyle = '#1b140e'; g.fillRect(88, 260, 336, 360); g.strokeStyle = lvl===1?'#d4af37':'#00ffaa'; g.lineWidth = 8; g.strokeRect(88, 260, 336, 360); }
   if (type === 3) { g.fillStyle = '#1f1610'; g.fillRect(106, 280, 300, 320); g.strokeStyle = '#ffd700'; g.lineWidth = 10; g.strokeRect(106, 280, 300, 320); g.fillStyle = lvl===1?'#ffd700':'#00f5ff'; g.beginPath(); g.arc(256, 440, 36, 0, Math.PI*2); g.fill(); }
   if (type === 4) { g.fillStyle = lvl===1?'#3d2210':'#4a0e17'; g.fillRect(76, 150, 360, 874); g.strokeStyle = '#ffd700'; g.lineWidth = 10; g.strokeRect(76, 150, 360, 874); }
@@ -146,7 +158,7 @@ npcImg.onload = () => {
 const player = { x: 2.5, y: 7.5, dir: -Math.PI / 2, speed: 3.4, rotSpeed: 2.2, bob: 0, recoil: 0 };
 const npc = { x: 5.5, y: 3.5, dir: 0, speed: 1.5, walk: 0, turnTimer: 0, redFlash: 0 };
 const state = { started: false, dlg: false, hasKey: false, fixed: false, over: false, level: 1 }, keys = {};
-let drag = false, moved = false;
+let drag = false, moved = false, lastTouchX = null;
 
 function resetGame() {
   state.level = 1; textures = texLvl1;
@@ -156,17 +168,39 @@ function resetGame() {
   state.hasKey = false; state.fixed = false; state.dlg = false; state.over = false;
   document.getElementById('lvl').innerText = 'ЭТАЖ 1: ХОЛЛ';
   document.getElementById('inv').innerText = 'Пусто';
-  document.getElementById('q').innerText = 'Найти золотой ключ (сейф в правом крыле)';
+  document.getElementById('q').innerText = 'Найти золотой ключ';
   document.getElementById('gameover').style.display = 'none';
   document.getElementById('victory').style.display = 'none';
 }
-
 document.querySelectorAll('.restart-btn').forEach(b => b.onclick = resetGame);
 
 document.getElementById('start').onclick = () => {
   document.getElementById('start').style.display = 'none';
   state.started = true; toggleHotelMusic(true);
 };
+
+// Привязка сенсорных кнопок телефона
+function bindTouchKey(id, code) {
+  const el = document.getElementById(id);
+  el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); keys[code] = true; }, { passive: false });
+  el.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); keys[code] = false; }, { passive: false });
+}
+bindTouchKey('t-up', 'KeyW'); bindTouchKey('t-down', 'KeyS'); bindTouchKey('t-left', 'KeyA'); bindTouchKey('t-right', 'KeyD');
+
+document.getElementById('t-use').addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); if (state.started && !state.dlg && !state.over) checkAction(); }, { passive: false });
+document.getElementById('t-hit').addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); if (state.started && !state.dlg && !state.over) swingStaff(); }, { passive: false });
+
+// Поворот камеры проведением пальца по экрану
+canvas.addEventListener('touchstart', e => { if (e.touches.length === 1) lastTouchX = e.touches[0].clientX; }, { passive: true });
+canvas.addEventListener('touchmove', e => {
+  if (!state.started || state.dlg || state.over || lastTouchX === null) return;
+  const cx = e.touches[0].clientX;
+  player.dir += (cx - lastTouchX) * 0.007;
+  lastTouchX = cx;
+}, { passive: true });
+canvas.addEventListener('touchend', () => { lastTouchX = null; });
+
+// Управление с ПК
 addEventListener('mousedown', () => { if (state.started && !state.dlg && !state.over) { drag = true; moved = false; } });
 addEventListener('mouseup', () => { if (drag && !moved && state.started && !state.dlg && !state.over) swingStaff(); drag = false; });
 addEventListener('mousemove', e => { if (state.started && !state.dlg && !state.over && drag) { if (Math.abs(e.movementX) > 1) moved = true; player.dir += e.movementX * 0.0045; } });
@@ -208,13 +242,13 @@ function checkAction() {
     if (c === 3) showDlg(isL2 ? 'Кабинет люкса' : 'Гостиничный сейф', isL2 ? 'Вы нашли платиновую карту от Пентхауса!' : 'Вы забрали золотой ключ от люкса!', [{ t: 'Забрать', f: () => {
       state.hasKey = true; map[ty][tx] = 1;
       document.getElementById('inv').innerText = isL2 ? 'Платиновая карта 💳' : 'Золотой ключ 🔑';
-      document.getElementById('q').innerText = isL2 ? 'Активируйте пульт лифта в центре' : 'Зарегистрируйте ключ на стойке в центре';
+      document.getElementById('q').innerText = isL2 ? 'Активируйте пульт лифта' : 'Зарегистрируйте ключ в центре';
     }}]);
     else if (c === 2) !state.hasKey
       ? showDlg(isL2 ? 'Пульт лифта' : 'Стойка консьержа', 'ДОСТУП ЗАКРЫТ. Сначала заберите ключ-карту в правом крыле.', [{ t: 'Отойти', f: ()=>{} }])
       : showDlg(isL2 ? 'Пульт лифта' : 'Стойка консьержа', isL2 ? 'Карта принята! Лифт в Пентхаус разблокирован.' : 'Ключ принят! Двери люкса открыты.', [{ t: 'Продолжить', f: () => {
           state.fixed = true;
-          document.getElementById('q').innerText = isL2 ? 'Войдите в золотой лифт (в дальнем правом углу)!' : 'Идите к дверям Президентского люкса!';
+          document.getElementById('q').innerText = isL2 ? 'Войдите в золотой лифт!' : 'Идите к дверям люкса!';
         }}]);
     else if (c === 4) {
       if (!state.fixed) showDlg('Закрытая дверь', 'Дверь заперта. Активируйте доступ на центральной стойке.', [{ t: 'Закрыть', f: ()=>{} }]);
@@ -225,7 +259,7 @@ function checkAction() {
         npc.x = 7.5; npc.y = 3.5; npc.speed = 1.85;
         document.getElementById('lvl').innerText = 'ЭТАЖ 2: ИЗУМРУДНЫЙ ЛЮКС';
         document.getElementById('inv').innerText = 'Пусто';
-        document.getElementById('q').innerText = 'Найдите платиновую карту от Пентхауса!';
+        document.getElementById('q').innerText = 'Найдите платиновую карту!';
       }}]);
       else {
         state.over = true; playBellSound();
@@ -338,15 +372,8 @@ function render() {
       const onCarpet = (fx > 4.25 && fx < 5.75 && fy > 1.2 && fy < 7.8);
       const border = onCarpet && (fx < 4.36 || fx > 5.64);
       let r, g, b;
-      if (isL2) {
-        r = border ? 255 : (onCarpet ? 12 : 20);
-        g = border ? 215 : (onCarpet ? 85 : 35);
-        b = border ? 0 : (onCarpet ? 65 : 30);
-      } else {
-        r = border ? 212 : (onCarpet ? 138 : 115);
-        g = border ? 175 : (onCarpet ? 18 : 74);
-        b = border ? 55 : (onCarpet ? 34 : 44);
-      }
+      if (isL2) { r = border ? 255 : (onCarpet ? 12 : 20); g = border ? 215 : (onCarpet ? 85 : 35); b = border ? 0 : (onCarpet ? 65 : 30); }
+      else { r = border ? 212 : (onCarpet ? 138 : 115); g = border ? 175 : (onCarpet ? 18 : 74); b = border ? 55 : (onCarpet ? 34 : 44); }
       ctx.fillStyle = `rgb(${r*shade|0},${g*shade|0},${b*shade|0})`; ctx.fillRect(x, y, 6, 3);
       fx += stepX * 6; fy += stepY * 6;
     }
@@ -389,14 +416,14 @@ function render() {
 
   drawStaff(w, h);
 
-  const ms = 12;
+  const ms = 10;
   for (let y = 0; y < map.length; y++) for (let x = 0; x < map[y].length; x++) {
     const c = map[y][x];
     ctx.fillStyle = c===1?(isL2?'#10b981':'#bfa888'):c===2?'#d4af37':c===3?'#ffd700':c===4?'#ef4444':(isL2?'#06261c':'#24160d');
-    ctx.fillRect(w - 165 + x*ms, 18 + y*ms, ms - 1, ms - 1);
+    ctx.fillRect(w - 135 + x*ms, 14 + y*ms, ms - 1, ms - 1);
   }
-  ctx.fillStyle = npc.redFlash > 0 ? '#ff2244' : '#38bdf8'; ctx.beginPath(); ctx.arc(w - 165 + npc.x*ms, 18 + npc.y*ms, 3, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = '#ffd700'; ctx.beginPath(); ctx.arc(w - 165 + player.x*ms, 18 + player.y*ms, 3, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = npc.redFlash > 0 ? '#ff2244' : '#38bdf8'; ctx.beginPath(); ctx.arc(w - 135 + npc.x*ms, 14 + npc.y*ms, 2.5, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#ffd700'; ctx.beginPath(); ctx.arc(w - 135 + player.x*ms, 14 + player.y*ms, 2.5, 0, Math.PI*2); ctx.fill();
 }
 
 let last = performance.now();
